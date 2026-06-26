@@ -907,5 +907,32 @@
     },
     "customSymptomDialog_newSymptom": "New Symptom",
     "customSymptomDialog_enterCustomSymptom": "Enter a custom symptom",
-    "customSymptomDialog_temporarySymptom": "Temporary Symptom"
+    "customSymptomDialog_temporarySymptom": "Temporary Symptom",
+
+    "navBar_plans": "Plans",
+    "mainScreen_plansPageTitle": "Plans",
+    "fabToolTip_plans": "Add a plan",
+    "preferencesScreen_enablePlansScreen": "Enable Plans",
+    "preferencesScreen_enablePlansScreenSubtitle": "Add your own events and reminders, on a date or relative to your cycle.",
+
+    "plansScreen_empty": "No upcoming plans yet. Tap + to add one.",
+
+    "plan_addTitle": "Add Plan",
+    "plan_editTitle": "Edit Plan",
+    "plan_titleLabel": "Title",
+    "plan_noteLabel": "Note (optional)",
+    "plan_anchorFixed": "Fixed date",
+    "plan_anchorCycle": "Relative to cycle",
+    "plan_offsetBeforePeriod": "Days before next period",
+    "plan_recurrenceLabel": "Repeat",
+    "plan_recurrenceNone": "Does not repeat",
+    "plan_recurrenceEveryCycle": "Every cycle",
+    "plan_recurrenceMonthly": "Monthly",
+    "plan_reminderToggle": "Remind me",
+    "plan_titleRequiredError": "Please enter a title.",
+    "plan_savedMessage": "Plan saved!",
+    "plan_saveErrorMessage": "Could not save the plan.",
+    "plan_deleteConfirm": "Delete this plan?",
+
+    "notification_planReminderBody": "You have an upcoming plan."
 }

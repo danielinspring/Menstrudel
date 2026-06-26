@@ -22,6 +22,10 @@ const int reversibleContraceptiveReminderId = 5;
 const int fertileWindowReminderId = 6;
 const int ovulationReminderId = 7;
 
+/// Base ID for user-plan reminders. A plan's notification ID is
+/// `planReminderIdBase + plan.id` so multiple plans don't collide.
+const int planReminderIdBase = 300000;
+
 // Notification channels
 
 const periodNotificationChannelId = 'period_channel';
@@ -43,6 +47,9 @@ const loggingReminderChannelName = 'Logging Reminders';
 const cyclePhaseReminderChannelId = 'cycle_phase_reminder_channel';
 const cyclePhaseReminderChannelName = 'Cycle Phase Reminders';
 
+const planReminderChannelId = 'plan_reminder_channel';
+const planReminderChannelName = 'Plan Reminders';
+
 
 // Shared preferences keys
 
@@ -62,6 +69,7 @@ const String pillNavEnabledKey = "pill_nav_enabled";
 const String reversibleContraceptiveNavEnabledKey = "larc_nav_enabled"; // Key will remain the same so existing users dont get unexpected behaviour.
 const String sanitaryNavEnabledKey = "sanitary_nav_enabled";
 const String sexActivityNavEnabledKey = "sex_activity_nav_enabled";
+const String plansNavEnabledKey = "plans_nav_enabled";
 
 // User
 const String reversibleContraceptiveTypeKey = "larc_type"; // Key will remain the same so existing users dont get unexpected behaviour.
@@ -115,6 +123,7 @@ const bool kDefaultPillNavEnabled = false;
 const bool kDefaultReversibleContraceptiveNavEnabled = false;
 const bool kDefaultSanitaryNavEnabled = true;
 const bool kDefaultSexActivityNavEnabled = false;
+const bool kDefaultPlansNavEnabled = false;
 
 // User
 const ReversibleContraceptiveTypes kDefaultReversibleContraceptiveType = ReversibleContraceptiveTypes.injection;

@@ -6,6 +6,7 @@ import 'package:menstrudel/controllers/log_ui_controller.dart';
 import 'package:menstrudel/coordinators/data_refresh_coordinator.dart';
 import 'package:menstrudel/database/repositories/periods_repository.dart';
 import 'package:menstrudel/database/repositories/logs_repository.dart';
+import 'package:menstrudel/database/repositories/plans_repository.dart';
 import 'package:menstrudel/database/repositories/user_repository.dart';
 import 'package:menstrudel/screens/gates/root_gate.dart';
 import 'package:menstrudel/services/symptom_service.dart';
@@ -27,6 +28,8 @@ import 'package:home_widget/home_widget.dart';
 import 'package:menstrudel/services/widget_controller.dart';
 import 'package:menstrudel/services/period_service.dart';
 import 'package:menstrudel/services/log_service.dart';
+import 'package:menstrudel/services/plan_service.dart';
+import 'package:menstrudel/controllers/plan_ui_controller.dart';
 
 final watchService = WatchSyncService();
 final logsRepository = LogsRepository();
@@ -62,6 +65,7 @@ void main() async {
         // --- Repositories ---
         Provider(create: (_) => LogsRepository()),
         Provider(create: (_) => PeriodsRepository()),
+        Provider(create: (_) => PlansRepository()),
 
         // --- UI state ---
         ChangeNotifierProvider(
@@ -84,6 +88,12 @@ void main() async {
             context.read<PeriodsRepository>(),
           ),
         ),
+        ChangeNotifierProvider(
+          create: (context) => PlanService(
+            context.read<PlansRepository>(),
+            context.read<PeriodService>(),
+          ),
+        ),
         Provider(
           create: (context) => DataRefreshCoordinator(
             logService: context.read<LogService>(),
@@ -96,7 +106,8 @@ void main() async {
         ChangeNotifierProvider(create: (_) => LogUIController()),
         ChangeNotifierProvider(create: (_) => LogSanitaryUIController()),
         ChangeNotifierProvider(create: (_) => LogSexUIController()),
-        ChangeNotifierProvider(create: (_) => LogReversibleContraceptiveUIController())
+        ChangeNotifierProvider(create: (_) => LogReversibleContraceptiveUIController()),
+        ChangeNotifierProvider(create: (_) => PlanUIController())
       ],
       child: const MainApp(),
     ),

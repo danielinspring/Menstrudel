@@ -3,7 +3,9 @@ import 'package:menstrudel/controllers/log_reversible_contraceptive_ui_controlle
 import 'package:menstrudel/controllers/log_sanitary_ui_controller.dart';
 import 'package:menstrudel/controllers/log_sex_ui_controller.dart';
 import 'package:menstrudel/controllers/log_ui_controller.dart';
+import 'package:menstrudel/controllers/plan_ui_controller.dart';
 import 'package:menstrudel/screens/dashboards/logs/logs_screen.dart';
+import 'package:menstrudel/screens/dashboards/plans/plans_screen.dart';
 import 'package:menstrudel/screens/dashboards/sanitary_screen.dart';
 import 'package:menstrudel/screens/settings/settings_screen.dart';
 import 'package:menstrudel/screens/dashboards/pills_screen.dart';
@@ -83,6 +85,19 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
+  /// Builds Plans screen FAB
+  Widget _buildPlansFab(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return FloatingActionButton(
+      key: const ValueKey('add_plan_fab'),
+      tooltip: l10n.fabToolTip_plans,
+      onPressed: () {
+        context.read<PlanUIController>().handleCreatePlan(context: context);
+      },
+      child: const Icon(Icons.add),
+    );
+  }
+
   /// Builds Reversible contraceptive screen FAB
   Widget _buildReversibleContraceptiveFab(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -106,12 +121,14 @@ class _MainScreenState extends State<MainScreen> {
     final bool isReversibleContraceptiveNavEnabled = settingsService.isReversibleContraceptiveNavEnabled;
     final bool isSanitaryNavEnabled = settingsService.isSanitaryNavEnabled;
     final bool isSexActivityNavEnabled = settingsService.isSexActivityNavEnabled;
-      
+    final bool isPlansNavEnabled = settingsService.isPlansNavEnabled;
+
     /// Define pages on enabled features
     final List<Widget> pages = <Widget>[
       const LogsScreen(),
       if (isSanitaryNavEnabled) const SanitaryScreen(),
       if (isSexActivityNavEnabled) const SexScreen(),
+      if (isPlansNavEnabled) const PlansScreen(),
       if (isPillNavEnabled) const PillsScreen(),
       if (isReversibleContraceptiveNavEnabled) const ReversibleContraceptiveScreen(),
       const SettingsScreen(),
@@ -124,6 +141,8 @@ class _MainScreenState extends State<MainScreen> {
         TopAppBar(titleText: l10n.mainScreen_sanitaryPageTitle),
       if (isSexActivityNavEnabled)
         TopAppBar(titleText: l10n.mainSceen_sexActivityPageTitle),
+      if (isPlansNavEnabled)
+        TopAppBar(titleText: l10n.mainScreen_plansPageTitle),
       if (isPillNavEnabled)
         TopAppBar(titleText: l10n.mainScreen_pillsPageTitle),
       if (isReversibleContraceptiveNavEnabled)
@@ -135,6 +154,7 @@ class _MainScreenState extends State<MainScreen> {
       _buildLogDayFab(context, l10n, userService.age),
       if (isSanitaryNavEnabled) _buildSanitaryFab(context),
       if (isSexActivityNavEnabled) _buildSexFab(context),
+      if (isPlansNavEnabled) _buildPlansFab(context),
       if (isPillNavEnabled) null,
       if (isReversibleContraceptiveNavEnabled) _buildReversibleContraceptiveFab(context),
       null,

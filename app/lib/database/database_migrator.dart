@@ -48,6 +48,8 @@ class DatabaseMigrator {
       await createSexualActivityTables(db);
       await createUserTables(db);
       }
+    // v4.2.0
+    if (oldVersion < 12) await createPlanTables(db);
   }
 
   // --- Table Creation Methods ---
@@ -152,6 +154,23 @@ class DatabaseMigrator {
         protection_used INTEGER,
         protection_type TEXT,
         note TEXT
+      )
+      ''');
+  }
+
+  static Future<void> createPlanTables(Database db) async {
+    await db.execute('''
+      CREATE TABLE plans (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        note TEXT,
+        anchor TEXT NOT NULL,
+        date TEXT,
+        cycle_offset_days INTEGER,
+        recurrence TEXT NOT NULL,
+        reminder_enabled INTEGER NOT NULL DEFAULT 0,
+        reminder_time TEXT,
+        reminder_days_before INTEGER NOT NULL DEFAULT 0
       )
       ''');
   }

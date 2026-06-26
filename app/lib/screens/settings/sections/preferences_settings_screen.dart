@@ -77,6 +77,15 @@ class PreferencesSettingsScreen extends StatelessWidget {
               context.read<SettingsService>().setSexActivityNavEnabled(value);
             },
           ),
+          SwitchListTile(
+            title: Text(l10n.preferencesScreen_enablePlansScreen),
+            subtitle: Text(l10n.preferencesScreen_enablePlansScreenSubtitle),
+            secondary: const Icon(Icons.event_note_outlined),
+            value: settingsService.isPlansNavEnabled,
+            onChanged: (bool value) {
+              context.read<SettingsService>().setPlansNavEnabled(value);
+            },
+          ),
         ],
       ),
     );

@@ -27,7 +27,7 @@ class AppDatabase {
 
     _database = await openDatabase(
       path,
-      version: 11,
+      version: 12,
       onCreate: _createDB,
       onUpgrade: DatabaseMigrator.upgrade,
     );
@@ -48,6 +48,8 @@ class AppDatabase {
     await DatabaseMigrator.createSexualActivityTables(db);
 
     await DatabaseMigrator.createUserTables(db);
+
+    await DatabaseMigrator.createPlanTables(db);
   }
 
   Future<void> close() async {

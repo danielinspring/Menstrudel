@@ -40,6 +40,12 @@ class MainNavigationBar extends StatelessWidget {
             icon: Icon(Icons.favorite_border_rounded),
             label: l10n.navBar_sexActivity,
           ),
+        if (settingsService.isPlansNavEnabled)
+          NavigationDestination(
+            selectedIcon: Icon(Icons.event_note),
+            icon: Icon(Icons.event_note_outlined),
+            label: l10n.navBar_plans,
+          ),
         if (settingsService.isPillNavEnabled)
           NavigationDestination(
             selectedIcon: Icon(Icons.medication_rounded),

@@ -10,6 +10,7 @@ import 'package:scrollable_clean_calendar/utils/enums.dart';
 import 'package:menstrudel/l10n/app_localizations.dart';
 import 'package:menstrudel/services/log_service.dart';
 import 'package:menstrudel/services/period_service.dart';
+import 'package:menstrudel/services/plan_service.dart';
 import 'package:menstrudel/services/settings_service.dart';
 import 'package:menstrudel/models/period_logs/log_day.dart';
 import 'package:menstrudel/models/prefrences/day_of_week_enum.dart';
@@ -84,6 +85,12 @@ class _PeriodJournalViewState extends State<PeriodJournalView> {
     return dates;
   }
 
+  Set<DateTime> _calculatePlanDates(PlanService planService) {
+    return planService.upcomingPlans
+        .map((entry) => DateUtils.dateOnly(entry.value))
+        .toSet();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -91,10 +98,12 @@ class _PeriodJournalViewState extends State<PeriodJournalView> {
     final colorScheme = Theme.of(context).colorScheme;
     final logService = context.watch<LogService>();
     final periodService = context.watch<PeriodService>();
+    final planService = context.watch<PlanService>();
     final logMap = logService.logMap;
     final predictedDates = _calculatePredictedDates(periodService);
+    final planDates = _calculatePlanDates(planService);
     final predictedCurrentCycle = periodService.predictedCurrentCycle;
-    
+
     final isLoading = logService.isLoading || periodService.isLoading;
     final futureColor = colorScheme.onSurface.withAlpha(75);
     final normalColor = colorScheme.onSurface;
@@ -122,6 +131,7 @@ class _PeriodJournalViewState extends State<PeriodJournalView> {
         final now = DateTime.now();
         final todayOnly = DateUtils.dateOnly(now);
         final isToday = dayMs == todayMs;
+        final hasPlan = planDates.contains(dayOnly);
         var phase = CyclePhase.unknown;
 
         if (predictedCurrentCycle != null) {
@@ -131,20 +141,20 @@ class _PeriodJournalViewState extends State<PeriodJournalView> {
         if (logMap.containsKey(dayOnly)) {
           return _buildLogDay(day, logMap[dayOnly]!, colorScheme, isToday);
         }
-        
+
         if (dayOnly.isAfter(todayOnly) && settingsService.isNaturalCycle) {
           if (settingsService.arePhasePredictionsEnabled && settingsService.displayFertileWindowOnCalendar && (phase == CyclePhase.fertileWindow || phase == CyclePhase.ovulation)) {
-            return _buildPhaseDay(day, phase, colorScheme);
+            return _buildPhaseDay(day, phase, colorScheme, hasPlan);
           }
-          
+
           if (phase == CyclePhase.menstruation) {
-              return _buildPredictedDay(day, colorScheme);
+              return _buildPredictedDay(day, colorScheme, hasPlan);
           }
-          
+
         }
 
         if (predictedDates.contains(dayOnly) && !isToday) {
-          return _buildPredictedDay(day, colorScheme);
+          return _buildPredictedDay(day, colorScheme, hasPlan);
         }
 
         return _buildDefaultDay(
@@ -155,6 +165,7 @@ class _PeriodJournalViewState extends State<PeriodJournalView> {
           normalColor: normalColor,
           futureColor: futureColor,
           phase: phase,
+          hasPlan: hasPlan,
         );
       },
     );
@@ -215,44 +226,52 @@ class _PeriodJournalViewState extends State<PeriodJournalView> {
     );
   }
 
-  Widget _buildPredictedDay(DateTime day, ColorScheme colorScheme) {
+  Widget _buildPredictedDay(DateTime day, ColorScheme colorScheme, bool hasPlan) {
     return GestureDetector(
       onTap: () => widget.onLogRequested(day),
-      child: Container(
-        margin: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: colorScheme.error.withValues(alpha: 0.2),
-          shape: BoxShape.circle,
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          '${day.day}',
-          style: TextStyle(
-            color: colorScheme.error,
-            fontWeight: FontWeight.bold,
+      child: _withPlanMarker(
+        hasPlan: hasPlan,
+        colorScheme: colorScheme,
+        child: Container(
+          margin: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: colorScheme.error.withValues(alpha: 0.2),
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            '${day.day}',
+            style: TextStyle(
+              color: colorScheme.error,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildPhaseDay(DateTime day, CyclePhase phase, ColorScheme colorScheme) {
+  Widget _buildPhaseDay(DateTime day, CyclePhase phase, ColorScheme colorScheme, bool hasPlan) {
     final isOvulation = phase == CyclePhase.ovulation;
 
     return GestureDetector(
       onTap: () => widget.onLogRequested(day),
-      child: Container(
-        margin: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: phase.color,
-          shape: BoxShape.circle,
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          '${day.day}',
-          style: TextStyle(
-            color: isOvulation ? Colors.teal.shade900 : Colors.teal.shade700, // Not an issue for now as teal is the only colour used. But this needs sorting...
-            fontWeight: isOvulation ? FontWeight.bold : FontWeight.normal,
+      child: _withPlanMarker(
+        hasPlan: hasPlan,
+        colorScheme: colorScheme,
+        child: Container(
+          margin: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: phase.color,
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            '${day.day}',
+            style: TextStyle(
+              color: isOvulation ? Colors.teal.shade900 : Colors.teal.shade700, // Not an issue for now as teal is the only colour used. But this needs sorting...
+              fontWeight: isOvulation ? FontWeight.bold : FontWeight.normal,
+            ),
           ),
         ),
       ),
@@ -267,22 +286,53 @@ class _PeriodJournalViewState extends State<PeriodJournalView> {
     required Color normalColor,
     required Color futureColor,
     required CyclePhase phase,
+    required bool hasPlan,
   }) {
-    return Container(
-      margin: const EdgeInsets.all(4),
-      alignment: Alignment.center,
-      decoration: isToday
-          ? BoxDecoration(
-              border: phase==CyclePhase.fertileWindow || phase==CyclePhase.ovulation || phase==CyclePhase.menstruation || phase==CyclePhase.late
-                 ? Border.all(color: phase.color, width: 3)
-                 : Border.all(color: colorScheme.primary, width: 2),
-              shape: BoxShape.circle,
-            )
-          : null,
-      child: Text(
-        '${day.day}',
-        style: TextStyle(color: isFuture ? futureColor : normalColor),
+    return _withPlanMarker(
+      hasPlan: hasPlan,
+      colorScheme: colorScheme,
+      child: Container(
+        margin: const EdgeInsets.all(4),
+        alignment: Alignment.center,
+        decoration: isToday
+            ? BoxDecoration(
+                border: phase==CyclePhase.fertileWindow || phase==CyclePhase.ovulation || phase==CyclePhase.menstruation || phase==CyclePhase.late
+                   ? Border.all(color: phase.color, width: 3)
+                   : Border.all(color: colorScheme.primary, width: 2),
+                shape: BoxShape.circle,
+              )
+            : null,
+        child: Text(
+          '${day.day}',
+          style: TextStyle(color: isFuture ? futureColor : normalColor),
+        ),
       ),
+    );
+  }
+
+  /// Overlays a small marker on a calendar day that has one or more plans.
+  Widget _withPlanMarker({
+    required bool hasPlan,
+    required ColorScheme colorScheme,
+    required Widget child,
+  }) {
+    if (!hasPlan) return child;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        child,
+        Positioned(
+          bottom: 2,
+          child: Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(
+              color: colorScheme.primary,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

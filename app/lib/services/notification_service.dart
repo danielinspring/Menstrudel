@@ -380,6 +380,45 @@ class NotificationService {
   }
 
 
+  // Plans
+
+  /// Schedules a reminder for a user-created plan.
+  ///
+  /// The reminder fires [daysBefore] days before [planDate] at [time].
+  /// Each plan gets a unique ID derived from [planId] so multiple plans don't
+  /// overwrite each other. Recurring plans schedule only their next occurrence;
+  /// the plan service reschedules on the next load.
+  static Future<void> schedulePlanReminder({
+    required int planId,
+    required DateTime planDate,
+    required TimeOfDay time,
+    required int daysBefore,
+    required String title,
+    required String body,
+  }) async {
+    final notificationDateTime = DateTime(
+      planDate.year, planDate.month, planDate.day,
+      time.hour, time.minute,
+    );
+
+    final tzScheduledTime = tz.TZDateTime.from(notificationDateTime, tz.local)
+        .subtract(Duration(days: daysBefore));
+
+    await _setNotification(
+      tzScheduledTime: tzScheduledTime,
+      title: title,
+      body: body,
+      notificationID: planReminderIdBase + planId,
+      notificationChannelId: planReminderChannelId,
+      notificationChannelName: planReminderChannelName,
+    );
+  }
+
+  static Future<void> cancelPlanReminder(int planId) async {
+    debugPrint('Canceling plan reminder for plan $planId');
+    await _plugin.cancel(planReminderIdBase + planId);
+  }
+
   // General
 
   static Future<void> cancelAllNotifications() async {

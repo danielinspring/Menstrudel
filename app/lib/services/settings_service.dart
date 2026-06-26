@@ -30,6 +30,7 @@ class SettingsService extends ChangeNotifier {
   bool _reversibleContraceptiveNavEnabled = kDefaultReversibleContraceptiveNavEnabled;
   bool _sanitaryNavEnabled = kDefaultSanitaryNavEnabled;
   bool _sexActivityNavEnabled = kDefaultSexActivityNavEnabled;
+  bool _plansNavEnabled = kDefaultPlansNavEnabled;
 
   // User
   ReversibleContraceptiveTypes _reversibleContraceptiveType = kDefaultReversibleContraceptiveType;
@@ -86,6 +87,8 @@ class SettingsService extends ChangeNotifier {
   bool get isSanitaryNavEnabled => _sanitaryNavEnabled;
   /// Sex Activity navigation enabled
   bool get isSexActivityNavEnabled => _sexActivityNavEnabled;
+  /// Plans navigation enabled
+  bool get isPlansNavEnabled => _plansNavEnabled;
 
   // User
 
@@ -174,6 +177,7 @@ class SettingsService extends ChangeNotifier {
     _reversibleContraceptiveNavEnabled = _loadBool(reversibleContraceptiveNavEnabledKey, kDefaultReversibleContraceptiveNavEnabled);
     _sanitaryNavEnabled = _loadBool(sanitaryNavEnabledKey, kDefaultSanitaryNavEnabled);
     _sexActivityNavEnabled = _loadBool(sexActivityNavEnabledKey, kDefaultSexActivityNavEnabled);
+    _plansNavEnabled = _loadBool(plansNavEnabledKey, kDefaultPlansNavEnabled);
 
     //User
     _reversibleContraceptiveType = _loadReversibleContraceptiveType();
@@ -303,6 +307,12 @@ class SettingsService extends ChangeNotifier {
   Future<void> setSexActivityNavEnabled(bool isEnabled) async {
     _sexActivityNavEnabled = isEnabled;
     await _prefs.setBool(sexActivityNavEnabledKey, isEnabled);
+    notifyListeners();
+  }
+
+  Future<void> setPlansNavEnabled(bool isEnabled) async {
+    _plansNavEnabled = isEnabled;
+    await _prefs.setBool(plansNavEnabledKey, isEnabled);
     notifyListeners();
   }
 
